@@ -18,12 +18,21 @@ LINE = "I know where your missing sock goes. I just like watching you blame the 
 MAX_CHARS = 280
 
 
+def check_line(line: str) -> str | None:
+    """Return an error message when the line breaks the gate, else None."""
+    if not 1 <= len(line) <= MAX_CHARS:
+        return f"entry is {len(line)} chars, must be 1-{MAX_CHARS}"
+    if line.strip() == "":
+        return "entry must not be only whitespace"
+    if "\n" in line or "\r" in line:
+        return "entry must be a single line"
+    return None
+
+
 def main() -> int:
-    if not 1 <= len(LINE) <= MAX_CHARS:
-        print(f"entry is {len(LINE)} chars, must be 1-{MAX_CHARS}", file=sys.stderr)
-        return 1
-    if LINE.strip() == "":
-        print("entry must not be only whitespace", file=sys.stderr)
+    error = check_line(LINE)
+    if error is not None:
+        print(error, file=sys.stderr)
         return 1
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
